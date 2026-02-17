@@ -1,0 +1,59 @@
+{
+  "msg_type": "interactive",
+  "card": {
+    "header": {
+      "title": {
+        "tag": "plain_text",
+        "content": "📊 每日业务报告"
+      },
+      "template": "blue"
+    },
+    "elements": [
+      {
+        "tag": "div",
+        "fields": [
+          {
+            "is_short": true,
+            "text": {
+              "tag": "lark_md",
+              "content": "**Business 1 - E-commerce**\n收入：¥{{b1_revenue}}\n达成率：{{b1_rate}}%"
+            }
+          },
+          {
+            "is_short": true,
+            "text": {
+              "tag": "lark_md",
+              "content": "**Business 2 - Tax Agency**\n线索：{{b2_leads}}\n达成率：{{b2_rate}}%"
+            }
+          }
+        ]
+      },
+      {
+        "tag": "div",
+        "text": {
+          "tag": "lark_md",
+          "content": "**Business 3 - IP Content**\n收入：¥{{b3_revenue}}\n达成率：{{b3_rate}}%"
+        }
+      },
+      {
+        "tag": "hr"
+      },
+      {
+        "tag": "div",
+        "text": {
+          "tag": "lark_md",
+          "content": "**总计**\n总收入：¥{{total_revenue}}\n总达成率：{{total_rate}}%"
+        }
+      },
+      {
+        "tag": "note",
+        "elements": [
+          {
+            "tag": "plain_text",
+            "content": "📅 {{date}}"
+          }
+        ]
+      }
+    ]
+  }
+}

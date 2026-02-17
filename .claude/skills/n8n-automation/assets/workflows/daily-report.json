@@ -1,0 +1,106 @@
+{
+  "name": "每日业务报告",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 21 * * *"
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "每天21点触发",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// 收集业务数据\nconst data = {\n  b1_revenue: '1,500',\n  b1_rate: '150',\n  b2_leads: '48',\n  b2_rate: '96',\n  b3_revenue: '18,500',\n  b3_rate: '92.5',\n  total_revenue: '20,150',\n  total_rate: '100.75',\n  date: new Date().toISOString().split('T')[0]\n};\n\nreturn {\n  json: data\n};"
+      },
+      "id": "aggregate-data",
+      "name": "聚合业务数据",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.FEISHU_WEBHOOK_URL }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "msg_type",
+              "value": "interactive"
+            },
+            {
+              "name": "card",
+              "value": "={\n  \"header\": {\n    \"title\": {\n      \"tag\": \"plain_text\",\n      \"content\": \"📊 每日业务报告\"\n    },\n    \"template\": \"blue\"\n  },\n  \"elements\": [\n    {\n      \"tag\": \"div\",\n      \"fields\": [\n        {\n          \"is_short\": true,\n          \"text\": {\n            \"tag\": \"lark_md\",\n            \"content\": \"**Business 1 - E-commerce**\\n收入：¥{{ $json.b1_revenue }}\\n达成率：{{ $json.b1_rate }}%\"\n          }\n        },\n        {\n          \"is_short\": true,\n          \"text\": {\n            \"tag\": \"lark_md\",\n            \"content\": \"**Business 2 - Tax Agency**\\n线索：{{ $json.b2_leads }}\\n达成率：{{ $json.b2_rate }}%\"\n          }\n        }\n      ]\n    },\n    {\n      \"tag\": \"div\",\n      \"text\": {\n        \"tag\": \"lark_md\",\n        \"content\": \"**Business 3 - IP Content**\\n收入：¥{{ $json.b3_revenue }}\\n达成率：{{ $json.b3_rate }}%\"\n      }\n    },\n    {\n      \"tag\": \"hr\"\n    },\n    {\n      \"tag\": \"div\",\n      \"text\": {\n        \"tag\": \"lark_md\",\n        \"content\": \"**总计**\\n总收入：¥{{ $json.total_revenue }}\\n总达成率：{{ $json.total_rate }}%\"\n      }\n    },\n    {\n      \"tag\": \"note\",\n      \"elements\": [\n        {\n          \"tag\": \"plain_text\",\n          \"content\": \"📅 {{ $json.date }}\"\n        }\n      ]\n    }\n  ]\n}"
+            }
+          ]
+        }
+      },
+      "id": "send-feishu",
+      "name": "发送飞书通知",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [650, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "1",
+          "name": "Feishu Webhook"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "每天21点触发": {
+      "main": [
+        [
+          {
+            "node": "聚合业务数据",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "聚合业务数据": {
+      "main": [
+        [
+          {
+            "node": "发送飞书通知",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "local"
+  },
+  "tags": []
+}

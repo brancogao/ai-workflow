@@ -52,6 +52,14 @@ When user requests a new workflow:
 5. **Generate AGENTS.md** for AI
 6. **Update project README.md** - Add new workflow to the list
 
+  ## Notification
+
+  Use feishu-integration skill to send notifications:
+  - Daily reports: Use daily_report template
+  - Alerts: Use alert template
+  - Manual messages: Use send_message.py script
+
+
 ## Post-Creation Tasks
 
 After creating any workflow, ALWAYS update the project README.md:

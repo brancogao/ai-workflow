@@ -1,0 +1,37 @@
+{
+  "msg_type": "interactive",
+  "card": {
+    "header": {
+      "title": {
+        "tag": "plain_text",
+        "content": "🚨 {{severity}} 告警"
+      },
+      "template": "{{color}}"
+    },
+    "elements": [
+      {
+        "tag": "div",
+        "text": {
+          "tag": "lark_md",
+          "content": "{{message}}"
+        }
+      },
+      {
+        "tag": "div",
+        "text": {
+          "tag": "lark_md",
+          "content": "{{mentioned_users}}"
+        }
+      },
+      {
+        "tag": "note",
+        "elements": [
+          {
+            "tag": "plain_text",
+            "content": "来源：{{source}} | 时间：{{timestamp}}"
+          }
+        ]
+      }
+    ]
+  }
+}

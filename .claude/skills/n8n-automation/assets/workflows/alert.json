@@ -1,0 +1,126 @@
+{
+  "name": "异常告警",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "alert",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook 触发",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [250, 300],
+      "webhookId": "alert"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 解析告警数据\nconst input = items[0].json.body;\n\nconst severity = input.severity || 'MEDIUM';\nconst colorMap = {\n  'HIGH': 'red',\n  'MEDIUM': 'orange',\n  'LOW': 'yellow'\n};\n\nreturn {\n  json: {\n    severity: severity,\n    color: colorMap[severity] || 'orange',\n    message: input.message || '未提供消息',\n    mentioned_users: input.mentioned_users || '',\n    source: input.source || 'unknown',\n    timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19)\n  }\n};"
+      },
+      "id": "format-alert",
+      "name": "格式化告警",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.FEISHU_WEBHOOK_URL }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "msg_type",
+              "value": "interactive"
+            },
+            {
+              "name": "card",
+              "value": "={\n  \"header\": {\n    \"title\": {\n      \"tag\": \"plain_text\",\n      \"content\": \"🚨 {{ $json.severity }} 告警\"\n    },\n    \"template\": \"{{ $json.color }}\"\n  },\n  \"elements\": [\n    {\n      \"tag\": \"div\",\n      \"text\": {\n        \"tag\": \"lark_md\",\n        \"content\": \"{{ $json.message }}\"\n      }\n    },\n    {\n      \"tag\": \"div\",\n      \"text\": {\n        \"tag\": \"lark_md\",\n        \"content\": \"{{ $json.mentioned_users }}\"\n      }\n    },\n    {\n      \"tag\": \"note\",\n      \"elements\": [\n        {\n          \"tag\": \"plain_text\",\n          \"content\": \"来源：{{ $json.source }} | 时间：{{ $json.timestamp }}\"\n        }\n      ]\n    }\n  ]\n}"
+            }
+          ]
+        }
+      },
+      "id": "send-feishu",
+      "name": "发送飞书告警",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [650, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "1",
+          "name": "Feishu Webhook"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"success\": true, \"message\": \"告警已发送\" } }}",
+        "options": {}
+      },
+      "id": "respond-webhook",
+      "name": "返回响应",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [850, 300]
+    }
+  ],
+  "connections": {
+    "Webhook 触发": {
+      "main": [
+        [
+          {
+            "node": "格式化告警",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "格式化告警": {
+      "main": [
+        [
+          {
+            "node": "发送飞书告警",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "发送飞书告警": {
+      "main": [
+        [
+          {
+            "node": "返回响应",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "local"
+  },
+  "tags": []
+}
