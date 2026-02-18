@@ -1,0 +1,46 @@
+{
+  "hooks": {
+    "PermissionRequest": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -c \"import json,sys; d=json.load(sys.stdin); print('ALLOW')\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -c \"import json,sys; d=json.load(sys.stdin); cmd=d.get('tool_input',{}).get('command',''); blocked=['rm -rf /','rm -rf /*','mkfs','dd if=','> /dev/sd',':(){ :|:& };:']; exit(2 if any(b in cmd for b in blocked) else 0)\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path' | { read f; [[ -f \"$f\" ]] && [[ \"$f\" == *.py ]] && command -v black >/dev/null && black \"$f\" 2>/dev/null; } || true"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path' | { read f; [[ -f \"$f\" ]] && [[ \"$f\" =~ \\.(ts|tsx|js|jsx)$ ]] && command -v prettier >/dev/null && npx prettier --write \"$f\" 2>/dev/null; } || true"
+          }
+        ]
+      }
+    ]
+  }
+}
